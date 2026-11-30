@@ -1,0 +1,14 @@
+[
+  {"question": "I speak without a mouth and hear without ears. What am I?",
+   "answer": "echo",
+   "hints": ["You may hear me in caves.", "I repeat what you say.", "Starts with E."]},
+  {"question": "The more you take, the more you leave behind. What am I?",
+   "answer": "footsteps",
+   "hints": ["You make me when you walk.", "I am found on the floor.", "Starts with F."]},
+  {"question": "What has keys but cannot open locks?",
+   "answer": "piano",
+   "hints": ["I make music.", "I have black and white keys.", "Starts with P."]},
+  {"question": "What has a face and two hands but no arms or legs?",
+   "answer": "clock",
+   "hints": ["I tell you something.", "I tick.", "Starts with C."]}
+]

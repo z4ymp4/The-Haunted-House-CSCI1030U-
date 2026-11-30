@@ -52,6 +52,21 @@ class ScoreBST:
             node = node.left
         return out
 
+    def search(self, score):
+        """BST search: every entry with exactly this score. O(h + k) for k matches.
+        Equal scores are always inserted to the right, so they form a chain."""
+        found, node = [], self.root
+        while node:
+            s = node.entry["score"]
+            if score < s:
+                node = node.left
+            elif score > s:
+                node = node.right
+            else:
+                found.append(node.entry)
+                node = node.right
+        return found
+
     def count_greater(self, score):
         """How many stored scores are strictly greater? O(h) using subtree sizes."""
         count, node = 0, self.root
@@ -119,6 +134,10 @@ class ScoreBoard:
             self.entries.append(entry)
             self._save()
             return self.tree.count_greater(score) + 1
+
+    def search_by_score(self, score):
+        with self.lock:
+            return self.tree.search(score)
 
     def top(self, n=5):
         with self.lock:
