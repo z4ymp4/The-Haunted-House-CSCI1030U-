@@ -1,4 +1,3 @@
-
 """Room 4: The Ghost Bedroom (Kapishnan).
 Data structure: a QUEUE of pending ghost attacks.
 Algorithm: GREEDY - the ghost always picks the weakest player.
