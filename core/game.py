@@ -1,9 +1,9 @@
 """Game class: runs the rooms, saves and loads (Member 6)."""
 import json
 import os
+import time
 
-from player import Player
-from scoreboard import ScoreBoard
+from core.Player import Player
 from rooms.DarkHallway import DarkHallway, HOUSE_MAP, count_reachable
 from rooms.Library import LibraryRoom
 from rooms.kitchen import KitchenRoom
@@ -32,7 +32,8 @@ SAVE_TEMPLATE = {
 def build_settings(difficulty, riddles_file, inventory_size):
     settings = dict(DIFFICULTY[difficulty])
     settings.update(difficulty=difficulty, riddles_file=riddles_file,
-                    inventory_size=inventory_size, required_keys=3)
+                    inventory_size=inventory_size, required_keys=3,
+                    riddles_needed=2)
     return settings
 
 
@@ -80,7 +81,6 @@ class Game:
             os.makedirs(folder, exist_ok=True)
         with open(self.save_path, "w") as f:
             json.dump(self.to_dict(), f, indent=2)
-        print(f"Game saved to {self.save_path}.")
 
     @classmethod
     def load(cls, save_path, scoreboard, riddles_file, inventory_size):
@@ -96,23 +96,32 @@ class Game:
             room.from_dict(data["rooms"].get(room.room_id, {}))
         return game
 
-    def run(self):
+    def run(self, ctx, allow_save=True):
         """Play from the current room. Returns 'won', 'lost' or 'saved'."""
+        started = time.time()
+        self.player.start_time = started
         while self.current < len(self.rooms):
             room = self.rooms[self.current]
             ahead = count_reachable(HOUSE_MAP, room.room_id) - 1
-            print(f"\n>>> {room.title}  ({ahead} more room(s) after this one)")
-            print(f"Health: {self.player.health} | Keys: {len(self.player.keys)}")
-            choice = input("[Enter] go in, [s] save and quit: ").lower().strip()
-            if choice == "s":
-                self.save()
-                return "saved"
-            if not room.play(self.player):
-                print("\nGAME OVER!")
+            ctx.say(f"\n>>> {room.title}  ({ahead} more room(s) after this one)")
+            ctx.say(f"Health: {self.player.health} | Keys: {len(self.player.keys)}"
+                    "   (type /scores or /who at any prompt)")
+            if allow_save:
+                choice = ctx.ask("[Enter] go in, [s] save and quit: ").lower().strip()
+                if choice == "s":
+                    self.save()
+                    ctx.say(f"Game saved to {self.save_path}.")
+                    return "saved"
+            else:
+                ctx.ask("[Enter] go in: ")
+            ctx.hub.set_location(ctx.name, room.title)
+            ctx.event("room", f"{ctx.name} entered {room.title}")
+            if not room.play(ctx, self.player):
+                ctx.say("\nGAME OVER!")
+                ctx.event("room", f"{ctx.name} did not escape")
+                ctx.hub.set_location(ctx.name, None)
                 return "lost"
             self.current += 1
-        score = (ScoreBoard.tally(self.player.rooms_completed)
-                 + self.player.health * 5)
-        print(f"\nCONGRATULATIONS {self.player.name}! You escaped! Score: {score}")
-        self.scoreboard.add(self.player.name, score, self.settings["difficulty"])
+        ctx.hub.set_location(ctx.name, None)
+        ctx.say(f"\nCONGRATULATIONS {ctx.name}! You escaped the Haunted House!")
         return "won"
