@@ -1,7 +1,4 @@
-"""Room 4: The Ghost Bedroom (Kapishnan).
-Data structure: a QUEUE of pending ghost attacks.
-Algorithm: GREEDY - the ghost always picks the weakest player.
-Concurrency: an ASYNC attack loop (asyncio task) keeps haunting while players think."""
+# Kapishnan
 import asyncio
 import threading
 from collections import deque
